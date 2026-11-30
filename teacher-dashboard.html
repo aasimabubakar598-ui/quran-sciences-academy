@@ -2889,16 +2889,24 @@ async function changeAssignmentStatus(assignmentId, newStatus) {
   await loadAssignments();
 }
 
+
 async function viewAssignmentSubmissions(assignmentId) {
-  const assignment = assignments.find(item => item.id === assignmentId);
+  const assignment = assignments.find(
+    item => item.id === assignmentId
+  );
+
   if (!assignment) return;
 
   const submissions = assignment.submissions || [];
 
-  let profilesById = {};
+  const profilesById = {};
 
   const studentIds = [
-    ...new Set(submissions.map(item => item.student_id).filter(Boolean))
+    ...new Set(
+      submissions
+        .map(item => item.student_id)
+        .filter(Boolean)
+    )
   ];
 
   if (studentIds.length) {
@@ -2916,36 +2924,59 @@ async function viewAssignmentSubmissions(assignmentId) {
     }
   }
 
+  const assignmentTitle = currentLanguage === "ar"
+    ? (assignment.title_ar || assignment.title_en || "")
+    : (assignment.title_en || assignment.title_ar || "");
+
   const rows = submissions.length
     ? submissions.map(submission => {
-        const profile = profilesById[submission.student_id] || {};
-        const studentName = profile.full_name ||
+        const profile =
+          profilesById[submission.student_id] || {};
+
+        const studentName =
+          profile.full_name ||
           profile.email ||
           (currentLanguage === "ar" ? "طالب" : "Student");
 
-        const grade = submission.grade === null ||
+        const grade =
+          submission.grade === null ||
           submission.grade === undefined ||
           submission.grade === ""
-          ? (currentLanguage === "ar" ? "لم يصحح بعد" : "Not graded")
-          : submission.grade;
+            ? (currentLanguage === "ar"
+                ? "لم يصحح بعد"
+                : "Not graded")
+            : submission.grade;
 
         return `
           <div class="panel submission-card">
             <div class="card-header">
               <div>
                 <h3>${escapeHTML(studentName)}</h3>
-                <p class="muted">${escapeHTML(profile.email || "")}</p>
+                <p class="muted">
+                  ${escapeHTML(profile.email || "")}
+                </p>
               </div>
-              <span class="status-badge">${escapeHTML(String(grade))}</span>
+
+              <span class="status-badge">
+                ${escapeHTML(String(grade))}
+              </span>
             </div>
 
             <div class="submission-content">
-              <strong>${currentLanguage === "ar" ? "إجابة الطالب:" : "Student response:"}</strong>
-              <p>${escapeHTML(submission.submission_text || (
-                currentLanguage === "ar"
-                  ? "لا يوجد نص مرفق."
-                  : "No text response provided."
-              ))}</p>
+              <strong>
+                ${currentLanguage === "ar"
+                  ? "إجابة الطالب:"
+                  : "Student response:"}
+              </strong>
+
+              <p>
+                ${escapeHTML(
+                  submission.submission_text ||
+                  (currentLanguage === "ar"
+                    ? "لا يوجد نص مرفق."
+                    : "No text response provided.")
+                )}
+              </p>
 
               ${submission.file_path ? `
                 <p class="muted">
@@ -2957,16 +2988,24 @@ async function viewAssignmentSubmissions(assignmentId) {
 
               ${submission.submitted_at ? `
                 <p class="muted">
-                  ${currentLanguage === "ar" ? "تاريخ التسليم:" : "Submitted:"}
-                  ${escapeHTML(formatDateTime(submission.submitted_at))}
+                  ${currentLanguage === "ar"
+                    ? "تاريخ التسليم:"
+                    : "Submitted:"}
+                  ${escapeHTML(
+                    formatDateTime(submission.submitted_at)
+                  )}
                 </p>
               ` : ""}
             </div>
 
             <div class="card-actions">
-              <button class="btn btn-primary"
-                onclick="openAssignmentGrading('${submission.id}')">
-                ${currentLanguage === "ar" ? "تصحيح وإضافة ملاحظات" : "Grade & Give Feedback"}
+              <button
+                class="btn btn-primary"
+                onclick="openAssignmentGrading('${submission.id}')"
+              >
+                ${currentLanguage === "ar"
+                  ? "تصحيح وإضافة ملاحظات"
+                  : "Grade & Give Feedback"}
               </button>
             </div>
           </div>
@@ -2982,18 +3021,30 @@ async function viewAssignmentSubmissions(assignmentId) {
 
   const modalHost = document.getElementById("modalHost");
 
+  if (!modalHost) return;
+
   modalHost.innerHTML = `
-    <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div
+      class="modal-backdrop"
+      onclick="if(event.target===this)closeModal()"
+    >
       <div class="modal modal-large">
         <div class="modal-header">
           <div>
-            <h2>${escapeHTML(assignment.title || "")}</h2>
+            <h2>${escapeHTML(assignmentTitle)}</h2>
+
             <p class="muted">
-              ${currentLanguage === "ar" ? "تسليمات الطلاب" : "Student Submissions"}
+              ${currentLanguage === "ar"
+                ? "تسليمات الطلاب"
+                : "Student Submissions"}
               (${submissions.length})
             </p>
           </div>
-          <button class="modal-close" onclick="closeModal()">×</button>
+
+          <button
+            class="modal-close"
+            onclick="closeModal()"
+          >×</button>
         </div>
 
         <div class="submission-list">
@@ -3002,7 +3053,10 @@ async function viewAssignmentSubmissions(assignmentId) {
       </div>
     </div>
   `;
-}
+  }
+          
+
+              
 
 function openAssignmentGrading(submissionId) {
   const assignment = assignments.find(item =>

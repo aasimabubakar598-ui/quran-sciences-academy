@@ -2890,6 +2890,7 @@ async function changeAssignmentStatus(assignmentId, newStatus) {
 }
 
 
+
 async function viewAssignmentSubmissions(assignmentId) {
   const assignment = assignments.find(
     item => item.id === assignmentId
@@ -2898,7 +2899,6 @@ async function viewAssignmentSubmissions(assignmentId) {
   if (!assignment) return;
 
   const submissions = assignment.submissions || [];
-
   const profilesById = {};
 
   const studentIds = [
@@ -2939,13 +2939,13 @@ async function viewAssignmentSubmissions(assignmentId) {
           (currentLanguage === "ar" ? "طالب" : "Student");
 
         const grade =
-          submission.grade === null ||
-          submission.grade === undefined ||
-          submission.grade === ""
+          submission.score === null ||
+          submission.score === undefined ||
+          submission.score === ""
             ? (currentLanguage === "ar"
                 ? "لم يصحح بعد"
                 : "Not graded")
-            : submission.grade;
+            : submission.score;
 
         return `
           <div class="panel submission-card">
@@ -3054,6 +3054,10 @@ async function viewAssignmentSubmissions(assignmentId) {
     </div>
   `;
   }
+  
+
+        
+
           
 
               

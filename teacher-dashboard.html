@@ -3062,51 +3062,98 @@ async function viewAssignmentSubmissions(assignmentId) {
 
               
 
+
 function openAssignmentGrading(submissionId) {
   const assignment = assignments.find(item =>
-    (item.submissions || []).some(submission => submission.id === submissionId)
+    (item.submissions || []).some(
+      submission => submission.id === submissionId
+    )
   );
 
   if (!assignment) return;
 
-  const submission = assignment.submissions.find(
+  const submission = (assignment.submissions || []).find(
     item => item.id === submissionId
   );
 
   if (!submission) return;
 
   const modalHost = document.getElementById("modalHost");
+  if (!modalHost) return;
+
+  const assignmentTitle = currentLanguage === "ar"
+    ? (assignment.title_ar || assignment.title_en || "")
+    : (assignment.title_en || assignment.title_ar || "");
 
   modalHost.innerHTML = `
-    <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div
+      class="modal-backdrop"
+      onclick="if(event.target===this)closeModal()"
+    >
       <div class="modal">
         <div class="modal-header">
-          <h2>${currentLanguage === "ar" ? "تصحيح الواجب" : "Grade Assignment"}</h2>
-          <button class="modal-close" onclick="closeModal()">×</button>
+          <div>
+            <h2>
+              ${currentLanguage === "ar"
+                ? "تصحيح الواجب"
+                : "Grade Assignment"}
+            </h2>
+            <p class="muted">${escapeHTML(assignmentTitle)}</p>
+          </div>
+
+          <button
+            class="modal-close"
+            onclick="closeModal()"
+          >×</button>
         </div>
 
         <form id="assignmentGradeForm">
           <div class="field">
-            <label>${currentLanguage === "ar" ? "الدرجة" : "Grade"}</label>
+            <label>
+              ${currentLanguage === "ar" ? "الدرجة" : "Grade"}
+            </label>
+
             <input
               name="grade"
-              type="text"
-              value="${escapeHTML(String(submission.grade ?? ""))}"
-              placeholder="${currentLanguage === "ar" ? "أدخل الدرجة" : "Enter grade"}"
+              type="number"
+              min="0"
+              step="any"
+              value="${escapeHTML(String(submission.score ?? ""))}"
+              placeholder="${currentLanguage === "ar"
+                ? "أدخل الدرجة"
+                : "Enter grade"}"
             >
           </div>
 
           <div class="field">
-            <label>${currentLanguage === "ar" ? "ملاحظات المعلم" : "Teacher Feedback"}</label>
-            <textarea name="feedback" rows="5">${escapeHTML(submission.feedback || "")}</textarea>
+            <label>
+              ${currentLanguage === "ar"
+                ? "ملاحظات المعلم"
+                : "Teacher Feedback"}
+            </label>
+
+            <textarea
+              name="feedback"
+              rows="5"
+            >${escapeHTML(submission.feedback || "")}</textarea>
           </div>
 
           <div class="modal-actions">
-            <button type="button" class="btn btn-secondary" onclick="closeModal()">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeModal()"
+            >
               ${currentLanguage === "ar" ? "إلغاء" : "Cancel"}
             </button>
-            <button type="submit" class="btn btn-primary">
-              ${currentLanguage === "ar" ? "حفظ التصحيح" : "Save Grade"}
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+            >
+              ${currentLanguage === "ar"
+                ? "حفظ التصحيح"
+                : "Save Grade"}
             </button>
           </div>
         </form>
@@ -3114,13 +3161,13 @@ function openAssignmentGrading(submissionId) {
     </div>
   `;
 
-  document.getElementById("assignmentGradeForm")
+  document
+    .getElementById("assignmentGradeForm")
     .addEventListener("submit", event =>
       saveAssignmentGrade(event, submissionId)
     );
 }
-
-
+  
 async function saveAssignmentGrade(event, submissionId) {
   event.preventDefault();
 

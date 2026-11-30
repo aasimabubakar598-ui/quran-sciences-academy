@@ -2568,6 +2568,7 @@ function getAssignmentStatusLabel(status) {
   return labels[status] || status || "—";
 }
 
+ 
 function renderAssignments() {
   const container = document.getElementById("assignmentsContainer");
   if (!container) return;
@@ -2611,6 +2612,7 @@ function renderAssignments() {
           : (currentLanguage === "ar" ? "مقرر" : "Course");
 
         const submissions = assignment.submissions || [];
+
         const graded = submissions.filter(
           item => item.grade !== null && item.grade !== undefined &&
                   item.grade !== ""
@@ -2620,11 +2622,19 @@ function renderAssignments() {
           ? formatDate(assignment.due_date)
           : (currentLanguage === "ar" ? "غير محدد" : "Not set");
 
+        const assignmentTitle = currentLanguage === "ar"
+          ? (assignment.title_ar || assignment.title_en || "")
+          : (assignment.title_en || assignment.title_ar || "");
+
+        const assignmentDescription = currentLanguage === "ar"
+          ? (assignment.description_ar || assignment.description_en || "")
+          : (assignment.description_en || assignment.description_ar || "");
+
         return `
           <div class="panel assignment-card">
             <div class="card-header">
               <div>
-                <h3>${escapeHTML(assignment.title || "")}</h3>
+                <h3>${escapeHTML(assignmentTitle)}</h3>
                 <p class="muted">${escapeHTML(courseName)}</p>
               </div>
               <span class="status-badge">
@@ -2632,7 +2642,7 @@ function renderAssignments() {
               </span>
             </div>
 
-            <p>${escapeHTML(assignment.description || "")}</p>
+            <p>${escapeHTML(assignmentDescription)}</p>
 
             <div class="card-meta">
               <span>
@@ -2683,7 +2693,9 @@ function renderAssignments() {
       }).join("")}
     </div>
   `;
-}
+          }
+  
+          
 
 function openAssignmentModal() {
   if (!teacherCourses.length) {

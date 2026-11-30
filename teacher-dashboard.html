@@ -3848,7 +3848,11 @@ function getQuestionTypeLabel(type) {
 }
 
 function getExamQuestionText(question) {
-  return question.question_text || question.question || "";
+  if (!question) return "";
+
+  return currentLanguage === "ar"
+    ? (question.question_ar || question.question_en || "")
+    : (question.question_en || question.question_ar || "");
 }
 
 function renderExamQuestions() {

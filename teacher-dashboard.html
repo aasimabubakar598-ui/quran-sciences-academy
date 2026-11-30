@@ -4337,6 +4337,7 @@ async function saveExamQuestion(event, questionId = null) {
     
     
 
+ 
 async function deleteExamQuestion(questionId) {
   const question = examQuestions.find(
     item => item.id === questionId
@@ -4351,22 +4352,6 @@ async function deleteExamQuestion(questionId) {
   );
 
   if (!confirmed) return;
-
-  const { error: keyError } = await db
-    .from("exam_answer_keys")
-    .delete()
-    .eq("question_id", questionId);
-
-  if (keyError) {
-    console.error("Answer key deletion error:", keyError);
-    showToast(
-      (currentLanguage === "ar"
-        ? "تعذر حذف مفتاح الإجابة: "
-        : "Could not delete answer key: ") + keyError.message,
-      "error"
-    );
-    return;
-  }
 
   const { error } = await db
     .from("exam_questions")
@@ -4393,11 +4378,7 @@ async function deleteExamQuestion(questionId) {
 
   await loadExamQuestions();
 }
-
-/* End of Part 8 */
-</script>
- 
-<script>
+  
 /* =========================================================
    PART 9 — RESULTS, ATTEMPTS, GRADING & INITIALIZATION
    ========================================================= */

@@ -3870,10 +3870,15 @@ function renderExamQuestions() {
     return;
   }
 
+  const getExamTitle = exam =>
+    currentLanguage === "ar"
+      ? (exam.title_ar || exam.title_en || "")
+      : (exam.title_en || exam.title_ar || "");
+
   const examOptions = examinations.map(exam => `
     <option value="${exam.id}"
       ${currentQuestionExam === exam.id ? "selected" : ""}>
-      ${escapeHTML(exam.title || "")}
+      ${escapeHTML(getExamTitle(exam))}
     </option>
   `).join("");
 
@@ -3922,7 +3927,7 @@ function renderExamQuestions() {
 
     ${selectedExam ? `
       <div class="section-toolbar">
-        <h3>${escapeHTML(selectedExam.title || "")}</h3>
+        <h3>${escapeHTML(getExamTitle(selectedExam))}</h3>
         <span class="status-badge">
           ${selectedQuestions.length}
           ${currentLanguage === "ar" ? "سؤال" : "questions"}
@@ -3967,8 +3972,8 @@ function renderExamQuestions() {
 
                 <div class="card-meta">
                   <span>
-                    ${currentLanguage === "ar" ? "الدرجة:" : "Marks:"}
-                    ${escapeHTML(String(question.marks ?? 1))}
+                    ${currentLanguage === "ar" ? "الدرجة:" : "Points:"}
+                    ${escapeHTML(String(question.points ?? 1))}
                   </span>
                   <span>
                     ${currentLanguage === "ar" ? "مفتاح الإجابة:" : "Answer key:"}
@@ -4015,9 +4020,9 @@ function renderExamQuestions() {
     currentQuestionExam = event.target.value || null;
     renderExamQuestions();
   });
-}
+  }
 
-function openQuestionModal(questionId = null) {
+  function openQuestionModal(questionId = null) {
   if (!currentQuestionExam) {
     showToast(
       currentLanguage === "ar"

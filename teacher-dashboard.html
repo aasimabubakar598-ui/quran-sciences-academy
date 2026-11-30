@@ -2104,6 +2104,7 @@ function populateAttendanceCourses() {
    LOAD ATTENDANCE STUDENTS
 -------------------------- */
 
+
 async function loadAttendance() {
   const courseId = $("attendanceCourse")?.value;
   const date = $("attendanceDate")?.value;
@@ -2128,18 +2129,19 @@ async function loadAttendance() {
   setLoading("attendanceContainer");
 
   try {
-    const { data: enrollmentsData, error: enrollmentError } = await db
-      .from("enrollments")
-      .select(`
-        student_id,
-        profiles:student_id (
-          id,
-          full_name,
-          email
-        )
-      `)
-      .eq("course_id", courseId)
-      .eq("status", "approved");
+    const { data: enrollmentsData, error: enrollmentError } =
+      await db
+        .from("enrollments")
+        .select(`
+          student_id,
+          profiles:student_id (
+            id,
+            full_name,
+            email
+          )
+        `)
+        .eq("course_id", courseId)
+        .eq("status", "approved");
 
     if (enrollmentError) throw enrollmentError;
 
@@ -2147,25 +2149,32 @@ async function loadAttendance() {
 
     if (!approvedStudents.length) {
       attendanceStudents = [];
+
       setEmpty(
         "attendanceContainer",
         isArabic()
           ? "لا يوجد طلاب مقبولون في هذه الدورة."
           : "There are no approved students in this course."
       );
+
       return;
     }
 
     const studentIds = [
-      ...new Set(approvedStudents.map(item => item.student_id))
+      ...new Set(
+        approvedStudents
+          .map(item => item.student_id)
+          .filter(Boolean)
+      )
     ];
 
-    const { data: records, error: attendanceError } = await db
-      .from("attendance")
-      .select("*")
-      .eq("course_id", courseId)
-      .eq("attendance_date", date)
-      .in("student_id", studentIds);
+    const { data: records, error: attendanceError } =
+      await db
+        .from("attendance")
+        .select("*")
+        .eq("course_id", courseId)
+        .eq("attendance_date", date)
+        .in("student_id", studentIds);
 
     if (attendanceError) throw attendanceError;
 
@@ -2188,7 +2197,7 @@ async function loadAttendance() {
           "—",
         email: enrollment.profiles?.email || "",
         status: record?.status || "present",
-        notes: record?.notes || "",
+        remarks: record?.remarks || "",
         existingRecord: Boolean(record)
       };
     });
@@ -2197,11 +2206,21 @@ async function loadAttendance() {
 
   } catch (error) {
     console.error("loadAttendance:", error);
+
     attendanceStudents = [];
-    setEmpty("attendanceContainer", error.message || t("error"));
+
+    setEmpty(
+      "attendanceContainer",
+      error.message || t("error")
+    );
+
     showError(error.message || t("error"));
   }
 }
+  
+    
+    
+
 
 /* -------------------------
    RENDER ATTENDANCE

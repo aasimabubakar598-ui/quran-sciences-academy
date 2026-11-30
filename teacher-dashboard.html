@@ -4142,6 +4142,7 @@ function renderExamQuestions() {
   );
 }
 
+
 async function saveExamQuestion(event, questionId = null) {
   event.preventDefault();
 
@@ -4208,7 +4209,7 @@ async function saveExamQuestion(event, questionId = null) {
       showToast(
         currentLanguage === "ar"
           ? "الإجابة الصحيحة يجب أن تطابق أحد الخيارات."
-          : "The correct answer must match one of the options.",
+          : "The correct answer must match one of the الخيارات.",
         "warning"
       );
       return;
@@ -4225,67 +4226,53 @@ async function saveExamQuestion(event, questionId = null) {
 
   const questionPayload = {
     exam_id: currentQuestionExam,
-    question_text: questionText,
+    question_ar: questionText,
+    question_en: questionText,
     question_type: questionType,
     options: questionType === "multiple_choice" ? options : [],
-    marks,
+    points: marks,
     sort_order: existing?.sort_order ?? nextSortOrder
   };
 
-  const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
-  submitButton.textContent =
-    currentLanguage === "ar" ? "جارٍ الحفظ..." : "Saving...";
+  let savedQuestionId = questionId;
 
-  let savedQuestion = null;
-  let questionError = null;
-
-  if (questionId) {
-    const result = await db
+  if (existing) {
+    const { error } = await db
       .from("exam_questions")
       .update(questionPayload)
-      .eq("id", questionId)
-      .select("*")
-      .single();
+      .eq("id", questionId);
 
-    savedQuestion = result.data;
-    questionError = result.error;
+    if (error) {
+      console.error("Question update error:", error);
+      showToast(error.message, "error");
+      return;
+    }
   } else {
-    const result = await db
+    const { data, error } = await db
       .from("exam_questions")
       .insert(questionPayload)
-      .select("*")
+      .select("id")
       .single();
 
-    savedQuestion = result.data;
-    questionError = result.error;
+    if (error) {
+      console.error("Question insert error:", error);
+      showToast(error.message, "error");
+      return;
+    }
+
+    savedQuestionId = data.id;
   }
 
-  if (questionError || !savedQuestion) {
-    submitButton.disabled = false;
-    console.error("Exam question save error:", questionError);
-
-    showToast(
-      (currentLanguage === "ar"
-        ? "تعذر حفظ السؤال: "
-        : "Could not save question: ") +
-      (questionError ? questionError.message : "No question returned."),
-      "error"
-    );
-    return;
-  }
-
-  if (questionType === "multiple_choice" || correctAnswer) {
+  if (questionType === "multiple_choice") {
     const keyPayload = {
-      exam_id: currentQuestionExam,
-      question_id: savedQuestion.id,
+      question_id: savedQuestionId,
       correct_answer: correctAnswer
     };
 
     const { data: existingKey, error: lookupError } = await db
       .from("exam_answer_keys")
       .select("id")
-      .eq("question_id", savedQuestion.id)
+      .eq("question_id", savedQuestionId)
       .maybeSingle();
 
     if (lookupError) {
@@ -4344,7 +4331,11 @@ async function saveExamQuestion(event, questionId = null) {
   );
 
   await loadExamQuestions();
-}
+        }
+        
+          
+    
+    
 
 async function deleteExamQuestion(questionId) {
   const question = examQuestions.find(

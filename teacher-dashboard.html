@@ -2760,6 +2760,7 @@ function openAssignmentModal() {
     .addEventListener("submit", saveAssignment);
 }
 
+
 async function saveAssignment(event) {
   event.preventDefault();
 
@@ -2785,8 +2786,10 @@ async function saveAssignment(event) {
   const payload = {
     course_id: courseId,
     teacher_id: currentUser.id,
-    title,
-    description,
+    title_ar: title,
+    title_en: title,
+    description_ar: description,
+    description_en: description,
     status
   };
 
@@ -2795,20 +2798,27 @@ async function saveAssignment(event) {
   }
 
   const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
-  submitButton.textContent =
-    currentLanguage === "ar" ? "جارٍ الحفظ..." : "Saving...";
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent =
+      currentLanguage === "ar" ? "جارٍ الحفظ..." : "Saving...";
+  }
 
   const { error } = await db
     .from("assignments")
     .insert(payload);
 
-  submitButton.disabled = false;
+  if (submitButton) {
+    submitButton.disabled = false;
+  }
 
   if (error) {
     console.error("Assignment save error:", error);
     showToast(
-      (currentLanguage === "ar" ? "تعذر حفظ الواجب: " : "Could not save assignment: ") +
+      (currentLanguage === "ar"
+        ? "تعذر حفظ الواجب: "
+        : "Could not save assignment: ") +
       error.message,
       "error"
     );
@@ -2816,6 +2826,7 @@ async function saveAssignment(event) {
   }
 
   closeModal();
+
   showToast(
     currentLanguage === "ar"
       ? "تم إنشاء الواجب بنجاح."
@@ -2825,6 +2836,7 @@ async function saveAssignment(event) {
 
   await loadAssignments();
 }
+  
 
 async function changeAssignmentStatus(assignmentId, newStatus) {
   const assignment = assignments.find(item => item.id === assignmentId);

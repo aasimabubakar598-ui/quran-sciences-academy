@@ -2383,12 +2383,13 @@ function setAttendanceStatus(index, status) {
    CHANGE ATTENDANCE NOTES
 -------------------------- */
 
+
 function setAttendanceNotes(index, notes) {
   if (!attendanceStudents[index]) return;
 
-  attendanceStudents[index].notes = String(notes || "").slice(0, 500);
+  attendanceStudents[index].remarks = String(notes || "").slice(0, 500);
 }
-
+  
 /* -------------------------
    MARK ALL PRESENT
 -------------------------- */

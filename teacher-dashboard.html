@@ -2421,6 +2421,7 @@ function markAllPresent() {
    SAVE ATTENDANCE
 -------------------------- */
 
+
 async function saveAttendance() {
   if (!attendanceStudents.length) {
     showError(t("noStudents"));
@@ -2443,14 +2444,6 @@ async function saveAttendance() {
   }
 
   try {
-    const validStudentIds = new Set(
-      teacherStudents
-        .filter(item => String(item.course_id) === String(currentAttendanceCourse))
-        .map(item => String(item.student_id))
-    );
-
-    // Verify current approved enrolments rather than relying only
-    // on the previously loaded student list.
     const { data: approved, error: approvedError } = await db
       .from("enrollments")
       .select("student_id")
@@ -2477,7 +2470,7 @@ async function saveAttendance() {
         student_id: student.student_id,
         attendance_date: currentAttendanceDate,
         status: student.status,
-        notes: student.notes || "",
+        remarks: student.remarks || "",
         marked_by: currentUser.id
       };
     });
@@ -2507,12 +2500,17 @@ async function saveAttendance() {
     showError(error.message || t("error"));
 
   } finally {
-    if ($("saveAttendanceBtn")) {
-      $("saveAttendanceBtn").disabled = false;
-      $("saveAttendanceBtn").textContent = t("saveAttendance");
+    const saveButton = $("saveAttendanceBtn");
+
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = t("saveAttendance");
     }
   }
 }
+  
+
+    
 
 /* -------------------------
    END PART 5

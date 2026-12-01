@@ -1749,17 +1749,18 @@ function openMaterialModal() {
    UPLOAD MATERIAL
 -------------------------- */
 
-  async function uploadMaterial(event) {
+
+async function uploadMaterial(event) {
   event.preventDefault();
 
   if (!currentUser) return;
 
   const form = document.getElementById("materialForm");
-  const courseId = document.getElementById("materialCourse").value;
-  const title = document.getElementById("materialTitle").value.trim();
-  const description = document.getElementById("materialDescription").value.trim();
+  const courseId = document.getElementById("materialCourse")?.value;
+  const title = document.getElementById("materialTitle")?.value.trim();
+  const description = document.getElementById("materialDescription")?.value.trim();
   const fileInput = document.getElementById("materialFile");
-  const file = fileInput.files[0];
+  const file = fileInput?.files?.[0];
 
   if (!courseId || !title || !file) {
     showToast(
@@ -1805,16 +1806,18 @@ function openMaterialModal() {
   }
 
   const button = document.getElementById("uploadMaterialBtn");
-  button.disabled = true;
-  button.textContent =
-    currentLanguage === "ar" ? "جارٍ الرفع..." : "Uploading...";
+
+  if (button) {
+    button.disabled = true;
+    button.textContent =
+      currentLanguage === "ar" ? "جارٍ الرفع..." : "Uploading...";
+  }
 
   const safeName = file.name
     .replace(/[^a-zA-Z0-9._-]/g, "_")
     .replace(/_+/g, "_");
 
-  const filePath =
-    `${courseId}/${Date.now()}_${safeName}`;
+  const filePath = `${courseId}/${Date.now()}_${safeName}`;
 
   try {
     const { error: uploadError } = await db.storage
@@ -1839,9 +1842,13 @@ function openMaterialModal() {
       });
 
     if (insertError) {
-      await db.storage
+      const { error: cleanupError } = await db.storage
         .from("academy-learning-materials")
         .remove([filePath]);
+
+      if (cleanupError) {
+        console.error("Uploaded file cleanup error:", cleanupError);
+      }
 
       throw insertError;
     }
@@ -1868,11 +1875,18 @@ function openMaterialModal() {
     );
 
   } finally {
-    button.disabled = false;
-    button.textContent =
-      currentLanguage === "ar" ? "رفع المادة" : "Upload Material";
+    if (button) {
+      button.disabled = false;
+      button.textContent =
+        currentLanguage === "ar" ? "رفع المادة" : "Upload Material";
+    }
   }
-                                       }
+  }
+  
+  
+
+  
+   
 /* -------------------------
    LOAD MATERIALS
 -------------------------- */

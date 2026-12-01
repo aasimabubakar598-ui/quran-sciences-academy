@@ -2226,6 +2226,7 @@ async function loadAttendance() {
    RENDER ATTENDANCE
 -------------------------- */
 
+
 function renderAttendance() {
   const host = $("attendanceContainer");
   if (!host) return;
@@ -2241,6 +2242,7 @@ function renderAttendance() {
         <h3>
           ${isArabic() ? "سجل الحضور" : "Attendance Register"}
         </h3>
+
         <span class="badge">
           ${attendanceStudents.length}
           ${isArabic() ? "طلاب" : "students"}
@@ -2301,7 +2303,7 @@ function renderAttendance() {
                 <td>
                   <input
                     type="text"
-                    value="${escapeHTML(student.notes)}"
+                    value="${escapeHTML(student.remarks || "")}"
                     maxlength="500"
                     placeholder="${escapeHTML(t("notes"))}"
                     onchange="setAttendanceNotes(${index},this.value)"
@@ -2324,6 +2326,9 @@ function renderAttendance() {
     </div>
   `;
 }
+  
+
+                
 
 /* -------------------------
    ATTENDANCE TOTALS
